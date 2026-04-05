@@ -1,11 +1,21 @@
 import { Hono } from "hono";
+import type { Context } from "hono";
 import { MongoClient } from "mongodb";
 import type { Db } from "mongodb";
 
 type Env = { MONGO_URI: string };
+type AppEnv = { Bindings: Env };
 
-const app = new Hono<{ Bindings: Env }>();
+type EntryType = "core" | "posts";
+
+const app = new Hono<AppEnv>();
 let client: MongoClient | undefined;
+
+function requiredEntryType(c: Context<AppEnv>): EntryType | null {
+  const t = c.req.query("type");
+  if (t === "core" || t === "posts") return t;
+  return null;
+}
 
 async function getDB(env: Env): Promise<Db | null> {
   const uri = env.MONGO_URI?.trim();
@@ -15,6 +25,9 @@ async function getDB(env: Env): Promise<Db | null> {
 }
 
 app.get("/posts", async (c) => {
+  const entryType = requiredEntryType(c);
+  if (!entryType) return c.notFound();
+
   const db = await getDB(c.env);
   if (!db) {
     return c.json(
@@ -22,7 +35,8 @@ app.get("/posts", async (c) => {
       503
     );
   }
-  const posts = await db.collection("core")
+  const posts = await db
+    .collection(entryType)
     .find({}, { projection: { title: 1, slug: 1, date: 1, content: 1 } })
     .sort({ date: -1 })
     .toArray();
@@ -30,6 +44,9 @@ app.get("/posts", async (c) => {
 });
 
 app.get("/posts/:slug", async (c) => {
+  const entryType = requiredEntryType(c);
+  if (!entryType) return c.notFound();
+
   const db = await getDB(c.env);
   if (!db) {
     return c.json(
@@ -37,7 +54,7 @@ app.get("/posts/:slug", async (c) => {
       503
     );
   }
-  const post = await db.collection("posts").findOne({ slug: c.req.param("slug") });
+  const post = await db.collection(entryType).findOne({ slug: c.req.param("slug") });
   if (!post) return c.notFound();
   return c.json(post);
 });
