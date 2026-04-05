@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -12,28 +12,173 @@
   <meta name="description" content="Vladimir Gonzalez Migal's personal webpage.">
   <meta name="keywords" content="Vladimir, Gonzalez, Migal, personal, webpage, Stanford, software, engineer">
   <meta name="author" content="Vladimir Gonzalez Migal">
+  <style>
+    .newsletter-loading,
+    .newsletter-error {
+      color: #555;
+      margin: 0.5rem 0 1.5rem;
+    }
+
+    .newsletter-error {
+      color: #b00020;
+    }
+
+    .newsletter-entry {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .newsletter-entry:last-child {
+      border-bottom: none;
+    }
+
+    .newsletter-entry header {
+      margin-bottom: 0.75rem;
+    }
+
+    .newsletter-entry h3 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+    }
+
+    .newsletter-entry time {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .markdown-body {
+      line-height: 1.6;
+    }
+
+    .markdown-body p {
+      margin: 0.75rem 0;
+    }
+
+    .markdown-body p:first-child {
+      margin-top: 0;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 0.75rem 0;
+      padding-left: 1.5rem;
+    }
+  </style>
 </head>
 
 <body>
 
   <script src="site-header.js"></script>
-  <!-- Header / Name -->
-  <site-header></site-header> <!-- component goes here -->
-  <!-- Context -->
-   <h2> Investment Newsletter </h2>
-   <p> This page simply contains investments that I find interesting enough to do a deep dive on.
-    Once an investment is no longer interesting (e.g. I no longer would consider holding it or buying more) it will be removed from this page.
-   </p>
-   <h2> Warner Bros. Discover (NASDAQ: WBD)</h2>
-   <p> Warner Bros. Discover will split into two publicly traded companies: Streaming & Studios & Global Networks. 
-    The separation is expected to be completed by mid-2026. 
-   </p>
-   <h2> Comcast Corporation (NASDAQ: CMCSA) </h2>
-   <p> Comcast wants to creat a tax-free spinoff comprised of a strong portfolio of NBCUniversal’s cable television networks. </p>
-   <!-- Archived Section -->
-    <h1> Archived </h1>
-   <h2>  UnitedHealth Group Inc. (NYSE: UNH) </h2>
-   <p> Currently the stock's ratio of EV/EBITDA is higher than the industry average for life insurance.  </p>
+  <site-header></site-header>
+
+  <h2>Root of Unity Capital</h2>
+
+  <section id="section-posts" aria-labelledby="posts-heading">
+    <h3 id="posts-heading">Posts</h3>
+    <p id="posts-status" class="newsletter-loading" aria-live="polite">Loading…</p>
+    <div id="posts-entries" hidden></div>
+  </section>
+
+  <section id="section-core" aria-labelledby="core-heading">
+    <h3 id="core-heading">Strategy</h3>
+    <p id="core-status" class="newsletter-loading" aria-live="polite">Loading…</p>
+    <div id="core-entries" hidden></div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    (async function () {
+      const API_BASE = "https://vladgonz.vladgm24.workers.dev";
+
+      function sortByDateDesc(items) {
+        return [...items].sort((a, b) => {
+          const da = new Date(a.date).getTime();
+          const db = new Date(b.date).getTime();
+          return db - da;
+        });
+      }
+
+      function formatDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      }
+
+      function renderEntries(container, items) {
+        container.innerHTML = "";
+        container.hidden = false;
+        if (!items.length) {
+          const p = document.createElement("p");
+          p.className = "newsletter-loading";
+          p.textContent = "No entries yet.";
+          container.appendChild(p);
+          return;
+        }
+        for (const post of sortByDateDesc(items)) {
+          const article = document.createElement("article");
+          article.className = "newsletter-entry";
+
+          const header = document.createElement("header");
+          const title = document.createElement("h3");
+          title.textContent = post.title ?? "";
+          const timeEl = document.createElement("time");
+          if (post.date) timeEl.setAttribute("datetime", post.date);
+          timeEl.textContent = post.date ? formatDate(post.date) : "";
+          header.appendChild(title);
+          if (post.date) header.appendChild(timeEl);
+
+          const body = document.createElement("div");
+          body.className = "markdown-body";
+          body.innerHTML = marked.parse(post.content ?? "");
+
+          article.appendChild(header);
+          article.appendChild(body);
+          container.appendChild(article);
+        }
+      }
+
+      async function loadList(type) {
+        const res = await fetch(`${API_BASE}/posts?type=${encodeURIComponent(type)}`);
+        if (!res.ok) throw new Error(`${type}: ${res.status} ${res.statusText}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error(`${type}: expected a JSON array`);
+        return data;
+      }
+
+      const coreStatus = document.getElementById("core-status");
+      const postsStatus = document.getElementById("posts-status");
+      const coreEntries = document.getElementById("core-entries");
+      const postsEntries = document.getElementById("posts-entries");
+
+      const [coreResult, postsResult] = await Promise.allSettled([
+        loadList("core"),
+        loadList("posts"),
+      ]);
+
+      if (coreResult.status === "fulfilled") {
+        coreStatus.hidden = true;
+        renderEntries(coreEntries, coreResult.value);
+      } else {
+        coreStatus.textContent = "Could not load core entries.";
+        coreStatus.className = "newsletter-error";
+        console.error(coreResult.reason);
+      }
+
+      if (postsResult.status === "fulfilled") {
+        postsStatus.hidden = true;
+        renderEntries(postsEntries, postsResult.value);
+      } else {
+        postsStatus.textContent = "Could not load posts.";
+        postsStatus.className = "newsletter-error";
+        console.error(postsResult.reason);
+      }
+    })();
+  </script>
 
 </body>
 
