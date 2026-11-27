@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
-  <title> Vladimir Gonzalez Migal</title>
+  <title>Vladimir Migal</title>
   <link rel="preconnect" href="https://rsms.me/">
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
   <link rel="stylesheet" href="styles.css">
@@ -14,92 +14,31 @@
   <meta name="author" content="Vladimir Gonzalez Migal">
 </head>
 
-<body>
+<body class="home-page">
 
-  <script src="utils.js"></script>
-  <script src="site-header.js"></script>
-  <!-- Header / Name -->
-  <site-header></site-header> <!-- component goes here -->
+  <script src="site-header.js" defer></script>
+  <div class="home-column">
+    <site-header></site-header>
 
-  <!-- Introduction -->
-  <section>
-    <h2> Who am I ?</h2>
-    <p> Hi, I'm Vladimir Gonzalez, I'm a master's student in Computer Science at Stanford. I'm passionate about building
-      useful products,
-      with a soft spot for fintech.</p>
-  </section>
+    <main>
+      <section>
+        <p>
+          Hi, I'm Vladimir Migal, a product engineer with an MS in Computer Science from Stanford.
+          I'm interested in technology, investing, and the systems that underpin both.<br>
+          I'm currently a technical lead at Noise, where I've helped build and launch a financial exchange,
+          working primarily on distributed systems, payments, and infrastructure. Previously, I was a forward
+          deployed engineer at A16Z-backed startup, where I built AI-powered workflow automations and data
+          infrastructure for government programs. Before that, I collaborated with Apple to launch Tap to Pay
+          on Iphone at a large fintech.
+        </p>
+      </section>
+    </main>
 
-  <!-- Professional Experience -->
-  <section id="professional-experience">
-    <h2>Previously I </h2>
-    <ul>
-      <li>
-        <h3>
-          Launched the
-          <a href="https://www.verifone.com/en/us/verifone-tap" target="_blank">
-            Tap to Pay on iPhone & Android SDK
-          </a>
-          at Verifone
-        </h3>
-      </li>
-      <li>
-        <h3>Founded a roboadvisory firm (still hold a Series 65 license)</h3>
-      </li>
-      <li>
-        <h3>Created a bot that automatically detects arbitrage across prediction markets</h3>
-      </li>
-    </ul>
-  </section>
-
-  <hr>
-  <p> Disclaimer: The content on this site is independent of my previous roboadvisor firm. All content here is free
-      and educational.</p>
-
-  <!-- Portfolio Philosophy -->
-  <section id="portfolio-philosophy">
-    <h2> Personal Investment Philosophy </h2>
-    <ul>
-      <li>
-    <h3><u><a href="investment_newsletter.html">Investment Newsletter</a></u></h3>
-      </li>
-      <li>
-        <h3><u>My thoughts on the Barbell Portfolio</u></h3>
-      </li>
-    </ul>
-  </section>
-
-  <!-- Tools Section (clearly distinct from above) -->
-
-  <section id="tools-section">
-    <h2> Investment-related tools </h2>
-    <ul>
-      <li>
-        <h3><u>S&P 500 Funds – Live Expense Ratios. (Learn more coming soon).</u></h3>
-        <funds-table></funds-table>
-        <script src="spyTable.js"></script>
-        <script>
-          fetch('sp500_cached_data.json')
-            .then(response => response.json())
-            .then(json => {
-              const funds = json.data.map(f => ({
-                ticker: f.ticker,
-                name: f.fullName,
-                type: f.type,
-                net_expense_ratio: parseFloat(f.netExpenseRatio),
-                updated_at: f.netAsOfDate
-              }));
-              document.querySelector("funds-table").data = sortByNetExpenseRatio(funds);
-            });
-        </script>
-      </li>
-      <li>
-        <h3><u>Stock, Bond Index Portfolio Modeling (Coming Soon)</u></h3>
-      </li>
-    </ul>
-    <p>If you’re curious or want to chat, feel free to reach out: <a
-        href="mailto:vladgm24@stanford.edu">vladgm24@stanford.edu</a></p>
-
-  </section>
+    <footer>
+      <p>If you’re curious or want to chat, feel free to reach out: <a
+          href="mailto:vladg@cs.stanford.edu">vladg@cs.stanford.edu</a></p>
+    </footer>
+  </div>
 
 </body>
 
